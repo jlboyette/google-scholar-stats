@@ -2,7 +2,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from scholarly import scholarly
+from scholarly import scholarly, ProxyGenerator
 
 # Google Scholar profile ID
 SCHOLAR_ID = "7f1ZqaEAAAAJ"
@@ -13,6 +13,17 @@ OUTPUT_FILE = Path("scholar_stats.json")
 
 def update_scholar_stats():
     print("Retrieving Google Scholar profile...")
+
+    # Configure a free proxy to help avoid Google Scholar blocking
+    print("Setting up proxy...")
+    pg = ProxyGenerator()
+    proxy_success = pg.FreeProxies(timeout=10, wait_time=1200)
+
+    if not proxy_success:
+        raise RuntimeError("Unable to establish a working proxy.")
+
+    scholarly.use_proxy(pg)
+    print("Proxy successfully configured.")
 
     # Retrieve profile and citation indices
     author = scholarly.search_author_id(SCHOLAR_ID)
